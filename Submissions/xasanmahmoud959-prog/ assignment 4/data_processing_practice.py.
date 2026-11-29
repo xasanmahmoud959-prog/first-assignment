@@ -1,0 +1,160 @@
+    part of processing data
+# ============================================================
+# 
+# STEP 1: DATA EXPLORATION AND CLEANING
+# ============================================================
+
+import pandas as pd
+from pathlib import Path
+
+
+# ------------------------------------------------------------
+# 1. FILE PATHS
+# ------------------------------------------------------------
+
+input_file = "dataset/sms_spam.csv"
+output_file = "dataset/clean_sms_spam_practice.csv"
+
+
+# ------------------------------------------------------------
+# 2. LOAD DATASET
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 1: LOADING DATASET")
+print("=" * 60)
+
+df = pd.read_csv(input_file)
+
+print("Dataset loaded successfully.")
+print("Original dataset shape:", df.shape)
+
+
+# ------------------------------------------------------------
+# 3. EXPLORE DATASET
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 2: DATASET EXPLORATION")
+print("=" * 60)
+
+print("Total rows:", len(df))
+
+print("\nMissing messages:")
+missing_messages = df["message"].isna().sum()
+print(missing_messages)
+
+print("\nDuplicate messages:")
+duplicate_messages = df["message"].duplicated().sum()
+print(duplicate_messages)
+
+print("\nLabel counts:")
+print(df["label"].value_counts())
+
+
+# ------------------------------------------------------------
+# 4. SPAM PERCENTAGE
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 3: SPAM PERCENTAGE")
+print("=" * 60)
+
+label_counts = df["label"].value_counts()
+
+total_messages = len(df)
+
+spam_count = label_counts.get("spam", 0)
+
+spam_percentage = (spam_count / total_messages) * 100
+
+print("Total messages:", total_messages)
+print("Spam messages:", spam_count)
+print(f"Spam percentage: {spam_percentage:.2f}%")
+
+
+# ------------------------------------------------------------
+# 5. CLEAN DATASET
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 4: CLEANING DATASET")
+print("=" * 60)
+
+original_rows = len(df)
+
+# Remove rows with missing messages.
+df = df.dropna(subset=["message"])
+
+# Remove empty messages.
+df["message"] = df["message"].astype(str).str.strip()
+df = df[df["message"] != ""]
+
+# Normalize labels.
+df["label"] = df["label"].astype(str).str.strip().str.lower()
+
+# Keep only valid labels.
+df = df[df["label"].isin(["ham", "spam"])]
+
+# Remove duplicate messages.
+df = df.drop_duplicates(
+    subset=["message"],
+    keep="first"
+)
+
+# Reset row indexes.
+df = df.reset_index(drop=True)
+
+removed_rows = original_rows - len(df)
+
+print("Rows before cleaning:", original_rows)
+print("Rows after cleaning:", len(df))
+print("Rows removed:", removed_rows)
+
+
+# ------------------------------------------------------------
+# 6. CHECK CLEANED DATASET
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 5: CLEANED DATASET CHECK")
+print("=" * 60)
+
+print("Missing messages:", df["message"].isna().sum())
+
+print("Duplicate messages:", df["message"].duplicated().sum())
+
+print("\nCleaned label counts:")
+print(df["label"].value_counts())
+
+clean_spam_percentage = (
+    (df["label"] == "spam").mean() * 100
+)
+
+print(f"\nCleaned spam percentage: {clean_spam_percentage:.2f}%")
+
+
+# ------------------------------------------------------------
+# 7. SAVE CLEANED DATASET
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 6: SAVING CLEANED DATASET")
+print("=" * 60)
+
+Path("dataset").mkdir(parents=True, exist_ok=True)
+
+df.to_csv(output_file, index=False)
+
+print("Cleaned dataset saved successfully!")
+print("Output file:", output_file)
+print("Final dataset shape:", df.shape)
+
+
+# ------------------------------------------------------------
+# END
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("DATA PROCESSING COMPLETED SUCCESSFULLY")
+print("=" * 60)
