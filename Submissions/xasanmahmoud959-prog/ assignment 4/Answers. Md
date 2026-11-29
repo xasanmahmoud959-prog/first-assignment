@@ -1,0 +1,177 @@
+Assignment 4 – Classical Classification
+
+Part A – Research
+
+1. What is Supervised Text Classification?
+
+Supervised text classification is a machine learning task in which a computer learns to assign categories to text using examples that already have correct labels. The training dataset contains text documents and their corresponding labels. The model studies patterns in the training examples and uses what it learns to classify new, unseen text.
+
+There are three common types of classification:
+
+- Binary classification: Each text receives one of two possible labels. For example, an SMS message can be classified as either spam or ham.
+- Multiclass classification: Each text receives exactly one label from more than two possible categories. For example, a news article can be classified as sports, business, technology, or politics.
+- Multilabel classification: One text can receive several labels at the same time. For example, a news article may be about both politics and economics.
+
+The SMS spam detection task in this assignment is a binary supervised classification problem because each message belongs to either the spam or ham class.
+
+2. Why Are Training and Testing Data Separated?
+
+A dataset is divided into training and testing sets to measure whether a model can make accurate predictions on data it has not previously seen.
+
+The training set is used to teach the model. The testing set is kept separate and used to evaluate the model after training. This helps estimate how well the model may perform on new messages.
+
+Stratification is a splitting technique that preserves approximately the same class proportions in the training and testing sets. It is particularly useful when a dataset contains many more examples of one class than another.
+
+Duplicate removal is also important. If identical messages appear in both training and testing sets, the model may appear to perform better because it has already encountered the same information. Removing exact duplicates before splitting helps reduce this risk.
+
+Data leakage occurs when information from the testing data influences model training or model selection. This can produce misleadingly high evaluation scores. A good practice is to split the dataset first and use a machine learning pipeline so that learned transformations, such as vocabulary and TF-IDF weights, are fitted only on the training data.
+
+In this assignment, an 80/20 split is used with stratification and "random_state=7". This makes the split reproducible while preserving the approximate class distribution.
+
+3. How Does Multinomial Naive Bayes Work for Text Classification?
+
+Multinomial Naive Bayes is a probabilistic machine learning algorithm commonly used for text classification. It applies Bayes' theorem to estimate the probability that a document belongs to a particular class.
+
+The algorithm learns how frequently words occur in each class. For example, words such as "free", "winner", "claim", and "prize" may occur more frequently in spam messages, while ordinary conversational words may be more common in ham messages.
+
+Bayes' theorem can be written as:
+
+P(Class | Text) = P(Text | Class) × P(Class) / P(Text)
+
+The classifier calculates the probability of each possible class and selects the class with the highest estimated probability.
+
+The word independence assumption is called "naive" because the model treats features as conditionally independent given the class. Real words are not completely independent, but this simplifying assumption makes the algorithm computationally efficient.
+
+Multinomial Naive Bayes works well with word-count features and is commonly used with CountVectorizer. It can also work with non-negative TF-IDF features.
+
+One limitation is that it does not fully understand the meaning or context of sentences. Its predictions are based mainly on statistical word patterns.
+
+4. How Does Logistic Regression Classify Text, and What Do Feature Weights Mean?
+
+Logistic Regression is a supervised learning algorithm that estimates the probability of a class using a mathematical function called the logistic function.
+
+For text classification, the message must first be converted into numerical features. TF-IDF is one method used to represent how important words are in a document relative to the collection of documents.
+
+The model learns a coefficient, or weight, for each feature. These coefficients influence the model's prediction.
+
+In binary classification:
+
+- A positive coefficient increases the model's tendency to predict the positive class.
+- A negative coefficient decreases the model's tendency to predict the positive class.
+- A coefficient close to zero has a smaller influence on the prediction.
+
+In this assignment, the positive class is "spam". Therefore, a word with a large positive coefficient contributes more strongly toward a spam prediction, while a negative coefficient contributes more strongly toward a ham prediction.
+
+Feature weights help researchers understand which words influence the model. However, they should not automatically be interpreted as proof that a word causes a message to be spam.
+
+Logistic Regression is useful for text classification because it can work efficiently with high-dimensional, sparse text features. Regularization is also used to help control model complexity and reduce overfitting.
+
+5. What Are Accuracy, Precision, Recall, and F1-Score?
+
+A confusion matrix compares a model's predictions with the actual labels. It contains four important values:
+
+- True Positive (TP): A spam message correctly predicted as spam.
+- True Negative (TN): A ham message correctly predicted as ham.
+- False Positive (FP): A ham message incorrectly predicted as spam.
+- False Negative (FN): A spam message incorrectly predicted as ham.
+
+The main evaluation metrics are:
+
+Accuracy
+
+Accuracy measures the proportion of all predictions that are correct.
+
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+Precision
+
+Precision measures how many messages predicted as spam are actually spam.
+
+Precision = TP / (TP + FP)
+
+Recall
+
+Recall measures how many actual spam messages the model successfully identifies.
+
+Recall = TP / (TP + FN)
+
+F1-Score
+
+F1-score is the harmonic mean of precision and recall. It provides a combined measure of these two metrics.
+
+F1 = 2 × (Precision × Recall) / (Precision + Recall)
+
+Accuracy alone can be misleading when a dataset is imbalanced. For example, if most messages are ham, a model could achieve high accuracy by predicting ham for almost every message while missing many spam messages.
+
+For spam detection, precision and recall are both important. Low precision means legitimate messages may be incorrectly blocked. Low recall means unwanted spam messages may pass through the filter.
+
+6. How Can Class Imbalance Be Handled?
+
+Class imbalance occurs when one category has significantly more examples than another. In SMS spam detection, legitimate messages are usually more common than spam messages.
+
+Several methods can help address this problem:
+
+1. Class weighting
+
+Class weighting assigns greater importance to examples from the minority class during training. In Scikit-learn, "class_weight="balanced"" automatically adjusts class weights according to their frequencies.
+
+The advantage is that it does not require creating additional training examples. However, it may increase false positives because the model becomes more sensitive to the minority class.
+
+2. Random oversampling
+
+Random oversampling increases the number of minority-class examples by repeating existing samples.
+
+It can help the model learn from the minority class, but repeating examples may increase the risk of overfitting.
+
+3. Random undersampling
+
+Random undersampling reduces the number of majority-class examples.
+
+It can make the classes more balanced and reduce training time. However, useful information may be lost when majority-class examples are removed.
+
+4. Synthetic Minority Over-sampling Technique (SMOTE)
+
+SMOTE creates synthetic minority-class examples using information from nearby minority-class samples.
+
+It can improve learning in some imbalanced datasets. However, synthetic examples may not always represent realistic text messages. Applying SMOTE directly to sparse text features also requires care.
+
+No single method is best for every dataset. The choice should depend on the data and the evaluation results. Precision, recall, F1-score, and the confusion matrix should be examined rather than relying on accuracy alone.
+
+7. Research Case Study: SMS Spam Detection
+
+A widely used example of supervised text classification is the SMS Spam Collection dataset.
+
+Almeida, Gómez Hidalgo, and Yamakami introduced this collection for research into SMS spam filtering. The dataset contains 5,574 English SMS messages labeled as either spam or ham. It includes 4,827 legitimate messages and 747 spam messages, showing that the dataset is imbalanced.
+
+A typical spam classification workflow includes:
+
+1. Collect labeled SMS messages.
+2. Remove missing or duplicate records and inspect the labels.
+3. Convert the message text into numerical features using methods such as Bag-of-Words or TF-IDF.
+4. Divide the data into training and testing sets.
+5. Train classifiers such as Multinomial Naive Bayes and Logistic Regression.
+6. Evaluate predictions using accuracy, precision, recall, F1-score, and a confusion matrix.
+
+The study by Almeida and colleagues investigated SMS spam filtering and provided a benchmark dataset for comparing classification methods. Later research has continued to use this dataset to examine different feature representations and classification algorithms.
+
+For example, research published in Applied Sciences in 2020 examined SMS classification using a Hidden Markov Model and reported precision, recall, and F1-score results. Its dataset contained 5,574 messages, including 747 spam and 4,827 ham messages. This demonstrates why evaluating spam detection requires more than accuracy alone.
+
+The case study shows that supervised machine learning can identify spam messages by learning patterns from previously labeled examples. It also demonstrates the importance of representative data, suitable text features, careful evaluation, and handling class imbalance.
+
+---
+
+References
+
+1. Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, T. (2011). Contributions to the Study of SMS Spam Filtering: New Collection and Results. Proceedings of the 2011 ACM Symposium on Document Engineering. https://doi.org/10.1145/2034691.2034742
+
+2. Eyheramendy, S., Lewis, D. D., & Madigan, D. (2003). On the Naive Bayes Model for Text Categorization. Proceedings of the Ninth International Workshop on Artificial Intelligence and Statistics. https://proceedings.mlr.press/r4/eyheramendy03a.html
+
+3. Scikit-learn Developers. Common Pitfalls and Recommended Practices. https://scikit-learn.org/stable/common_pitfalls.html
+
+4. Scikit-learn Developers. LogisticRegression Documentation. https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
+
+5. Scikit-learn Developers. train_test_split Documentation. https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html
+
+6. Liu, Y., et al. (2020). A Discrete Hidden Markov Model for SMS Spam Detection. Applied Sciences, 10(14), 5011. https://doi.org/10.3390/app10145011
+
+7. A Comprehensive Evaluation of Oversampling Techniques for Enhancing Text Classification Performance. Scientific Reports (2025). https://www.nature.com/articles/s41598-025-05791-7
