@@ -1,0 +1,388 @@
+
+# ============================================================
+# ASSIGNMENT 4 - CLASSICAL CLASSIFICATION
+# STEP 2: MODEL TRAINING AND EVALUATION
+# ============================================================
+
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    classification_report,
+    confusion_matrix
+)
+
+
+# ------------------------------------------------------------
+# 1. LOAD CLEANED DATASET
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 1: LOADING CLEANED DATASET")
+print("=" * 60)
+
+data_file = "dataset/clean_sms_spam_practice.csv"
+
+df = pd.read_csv(data_file)
+
+X = df["message"]
+y = df["label"]
+
+print("Dataset loaded successfully.")
+print("Dataset shape:", df.shape)
+print("Total messages:", len(df))
+
+
+# ------------------------------------------------------------
+# 2. TRAIN AND TEST SPLIT
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 2: TRAIN AND TEST SPLIT")
+print("=" * 60)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=7,
+    stratify=y
+)
+
+print("Training messages:", len(X_train))
+print("Testing messages:", len(X_test))
+
+print("\nTraining label counts:")
+print(y_train.value_counts())
+
+print("\nTesting label counts:")
+print(y_test.value_counts())
+
+
+# ------------------------------------------------------------
+# 3. CREATE FIVE CLASSIFICATION MODELS
+# ------------------------------------------------------------
+
+models = {
+
+    "Model 1 - CountVectorizer + Naive Bayes":
+        Pipeline([
+            ("vectorizer", CountVectorizer()),
+            ("classifier", MultinomialNB())
+        ]),
+
+    "Model 2 - TF-IDF + Naive Bayes":
+        Pipeline([
+            ("vectorizer", TfidfVectorizer()),
+            ("classifier", MultinomialNB())
+        ]),
+
+    "Model 3 - TF-IDF + Logistic Regression":
+        Pipeline([
+            ("vectorizer", TfidfVectorizer()),
+            ("classifier", LogisticRegression(max_iter=1000))
+        ]),
+
+    "Model 4 - Balanced Logistic Regression":
+        Pipeline([
+            ("vectorizer", TfidfVectorizer()),
+            ("classifier", LogisticRegression(
+                max_iter=1000,
+                class_weight="balanced"
+            ))
+        ]),
+
+    "Model 5 - Balanced Logistic Regression + Stop Words":
+        Pipeline([
+            ("vectorizer", TfidfVectorizer(stop_words="english")),
+            ("classifier", LogisticRegression(
+                max_iter=1000,
+                class_weight="balanced"
+            ))
+        ])
+}
+
+
+# ------------------------------------------------------------
+# 4. TRAIN AND EVALUATE ALL MODELS
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 3: MODEL TRAINING AND EVALUATION")
+print("=" * 60)
+
+results = {}
+predictions = {}
+
+for name, model in models.items():
+
+    print("\n" + "-" * 60)
+    print(name)
+    print("-" * 60)
+
+    model.fit(X_train, y_train)
+
+    y_pred = model.predict(X_test)
+
+    predictions[name] = y_pred
+
+    accuracy = accuracy_score(y_test, y_pred)
+
+    precision = precision_score(
+        y_test,
+        y_pred,
+        pos_label="spam",
+        zero_division=0
+    )
+
+    recall = recall_score(
+        y_test,
+        y_pred,
+        pos_label="spam",
+        zero_division=0
+    )
+
+    f1 = f1_score(
+        y_test,
+        y_pred,
+        pos_label="spam",
+        zero_division=0
+    )
+
+    results[name] = {
+        "Accuracy": accuracy,
+        "Spam Precision": precision,
+        "Spam Recall": recall,
+        "Spam F1": f1
+    }
+
+    print(classification_report(
+        y_test,
+        y_pred,
+        zero_division=0
+    ))
+
+
+# ------------------------------------------------------------
+# 5. MODEL COMPARISON TABLE
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 4: MODEL COMPARISON")
+print("=" * 60)
+
+comparison = pd.DataFrame(results).T
+
+print(comparison.round(4))
+
+
+# ------------------------------------------------------------
+# 6. CONFUSION MATRICES: MODELS 3 AND 4
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 5: CONFUSION MATRICES")
+print("=" * 60)
+
+model_3_name = "Model 3 - TF-IDF + Logistic Regression"
+
+model_4_name = "Model 4 - Balanced Logistic Regression"
+
+cm_3 = confusion_matrix(
+    y_test,
+    predictions[model_3_name],
+    labels=["ham", "spam"]
+)
+
+cm_4 = confusion_matrix(
+    y_test,
+    predictions[model_4_name],
+    labels=["ham", "spam"]
+)
+
+print("\nModel 3 Confusion Matrix:")
+print(cm_3)
+
+print("\nModel 4 Confusion Matrix:")
+print(cm_4)
+
+
+# ------------------------------------------------------------
+# 7. MANUAL PRECISION, RECALL AND F1
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 6: MANUAL METRIC CALCULATION")
+print("=" * 60)
+
+tn, fp, fn, tp = cm_4.ravel()
+
+manual_precision = tp / (tp + fp) if (tp + fp) > 0 else 0
+
+manual_recall = tp / (tp + fn) if (tp + fn) > 0 else 0
+
+manual_f1 = (
+    2 * manual_precision * manual_recall /
+    (manual_precision + manual_recall)
+    if (manual_precision + manual_recall) > 0
+    else 0
+)
+
+print("True Negatives:", tn)
+print("False Positives:", fp)
+print("False Negatives:", fn)
+print("True Positives:", tp)
+
+print("\nManual Precision:", round(manual_precision, 4))
+print("Manual Recall:", round(manual_recall, 4))
+print("Manual F1:", round(manual_f1, 4))
+
+
+# ------------------------------------------------------------
+# 8. COMPARE MODEL 3 AND MODEL 4
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 7: CLASS IMBALANCE COMPARISON")
+print("=" * 60)
+
+tn3, fp3, fn3, tp3 = cm_3.ravel()
+
+tn4, fp4, fn4, tp4 = cm_4.ravel()
+
+extra_spam_caught = fn3 - fn4
+
+extra_false_alarms = fp4 - fp3
+
+print("Model 3 missed spam messages:", fn3)
+print("Model 4 missed spam messages:", fn4)
+
+print("Model 3 false alarms:", fp3)
+print("Model 4 false alarms:", fp4)
+
+print("\nExtra spam messages caught by Model 4:",
+      extra_spam_caught)
+
+print("Extra false alarms from Model 4:",
+      extra_false_alarms)
+
+
+# ------------------------------------------------------------
+# 9. MODEL 4 FEATURE IMPORTANCE
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 8: MODEL 4 FEATURE IMPORTANCE")
+print("=" * 60)
+
+model_4 = models[model_4_name]
+
+vectorizer = model_4.named_steps["vectorizer"]
+
+classifier = model_4.named_steps["classifier"]
+
+feature_names = vectorizer.get_feature_names_out()
+
+coefficients = classifier.coef_[0]
+
+feature_weights = pd.DataFrame({
+    "word": feature_names,
+    "coefficient": coefficients
+})
+
+highest_spam_words = feature_weights.sort_values(
+    by="coefficient",
+    ascending=False
+).head(10)
+
+lowest_spam_words = feature_weights.sort_values(
+    by="coefficient",
+    ascending=True
+).head(10)
+
+print("\n10 Highest Positive Coefficients:")
+print(highest_spam_words.to_string(index=False))
+
+print("\n10 Lowest Negative Coefficients:")
+print(lowest_spam_words.to_string(index=False))
+
+
+# ------------------------------------------------------------
+# 10. ERROR ANALYSIS
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 9: MODEL 4 ERROR ANALYSIS")
+print("=" * 60)
+
+model_4_predictions = predictions[model_4_name]
+
+error_analysis = pd.DataFrame({
+    "message": X_test.values,
+    "actual": y_test.values,
+    "predicted": model_4_predictions
+})
+
+false_negatives = error_analysis[
+    (error_analysis["actual"] == "spam") &
+    (error_analysis["predicted"] == "ham")
+]
+
+false_positives = error_analysis[
+    (error_analysis["actual"] == "ham") &
+    (error_analysis["predicted"] == "spam")
+]
+
+print("\nFalse Negatives (Spam predicted as Ham):")
+print(false_negatives.head(5).to_string(index=False))
+
+print("\nFalse Positives (Ham predicted as Spam):")
+print(false_positives.head(5).to_string(index=False))
+
+
+# ------------------------------------------------------------
+# 11. TEST FIVE NEW MESSAGES
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("STEP 10: CUSTOM MESSAGE PREDICTIONS")
+print("=" * 60)
+
+new_messages = [
+    "Congratulations! You won a free cash prize. Call now!",
+    "URGENT! Claim your free reward by texting WIN.",
+    "Hey, are we meeting tomorrow after class?",
+    "I will call you when I get home.",
+    "You have been selected to win 1000 pounds. Reply now."
+]
+
+for message in new_messages:
+
+    prediction = model_4.predict([message])[0]
+
+    probabilities = model_4.predict_proba([message])[0]
+
+    spam_index = list(model_4.classes_).index("spam")
+
+    spam_probability = probabilities[spam_index]
+
+    print("\nMessage:", message)
+    print("Prediction:", prediction)
+    print("Spam probability:", round(spam_probability, 4))
+
+
+# ------------------------------------------------------------
+# END
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("CLASSIFICATION COMPLETED SUCCESSFULLY")
+print("=" * 60)
