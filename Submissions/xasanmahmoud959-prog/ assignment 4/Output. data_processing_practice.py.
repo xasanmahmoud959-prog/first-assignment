@@ -1,0 +1,59 @@
+============================================================
+STEP 1: LOADING DATASET
+============================================================
+Dataset loaded successfully.
+Original dataset shape: (98, 2)
+
+============================================================
+STEP 2: DATASET EXPLORATION
+============================================================
+Total rows: 98
+
+Missing messages:
+0
+
+Duplicate messages:
+1
+
+Label counts:
+label
+ham     82
+spam    16
+
+============================================================
+STEP 3: SPAM PERCENTAGE
+============================================================
+Total messages: 98
+Spam messages: 16
+Spam percentage: 16.33%
+
+============================================================
+STEP 4: CLEANING DATASET
+============================================================
+Rows before cleaning: 98
+Rows after cleaning: 97
+Rows removed: 1
+
+============================================================
+STEP 5: CLEANED DATASET CHECK
+============================================================
+Missing messages: 0
+Duplicate messages: 0
+
+Cleaned label counts:
+label
+ham     81
+spam    16
+
+Cleaned spam percentage: 16.49%
+
+============================================================
+STEP 6: SAVING CLEANED DATASET
+============================================================
+Cleaned dataset saved successfully!
+Output file: dataset/clean_sms_spam_practice.csv
+Final dataset shape: (97, 2)
+
+============================================================
+DATA PROCESSING COMPLETED SUCCESSFULLY
+============================================================
