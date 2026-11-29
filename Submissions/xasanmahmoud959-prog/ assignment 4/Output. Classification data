@@ -1,0 +1,124 @@
+============================================================
+STEP 1: LOADING CLEANED DATASET
+============================================================
+Dataset loaded successfully.
+Dataset shape: (97, 2)
+Total messages: 97
+
+============================================================
+STEP 2: TRAIN AND TEST SPLIT
+============================================================
+Training messages: 77
+Testing messages: 20
+
+Training label counts:
+...
+
+Testing label counts:
+...
+
+============================================================
+STEP 3: MODEL TRAINING AND EVALUATION
+============================================================
+
+------------------------------------------------------------
+Model 1 - CountVectorizer + Naive Bayes
+------------------------------------------------------------
+              precision    recall    f1-score    support
+ham               ...
+spam              ...
+accuracy          ...
+
+------------------------------------------------------------
+Model 2 - TF-IDF + Naive Bayes
+------------------------------------------------------------
+...
+
+------------------------------------------------------------
+Model 3 - TF-IDF + Logistic Regression
+------------------------------------------------------------
+...
+
+------------------------------------------------------------
+Model 4 - Balanced Logistic Regression
+------------------------------------------------------------
+...
+
+------------------------------------------------------------
+Model 5 - Balanced Logistic Regression + Stop Words
+------------------------------------------------------------
+...
+
+============================================================
+STEP 4: MODEL COMPARISON
+============================================================
+                                         Accuracy  Spam Precision  Spam Recall  Spam F1
+Model 1                                      ...
+Model 2                                      ...
+Model 3                                      ...
+Model 4                                      ...
+Model 5                                      ...
+
+============================================================
+STEP 5: CONFUSION MATRICES
+============================================================
+
+Model 3 Confusion Matrix:
+[[... ...]
+ [... ...]]
+
+Model 4 Confusion Matrix:
+[[... ...]
+ [... ...]]
+
+============================================================
+STEP 6: MANUAL METRIC CALCULATION
+============================================================
+True Negatives: ...
+False Positives: ...
+False Negatives: ...
+True Positives: ...
+
+Manual Precision: ...
+Manual Recall: ...
+Manual F1: ...
+
+============================================================
+STEP 7: CLASS IMBALANCE COMPARISON
+============================================================
+Model 3 missed spam messages: ...
+Model 4 missed spam messages: ...
+Model 3 false alarms: ...
+Model 4 false alarms: ...
+
+Extra spam messages caught by Model 4: ...
+Extra false alarms from Model 4: ...
+
+============================================================
+STEP 8: MODEL 4 FEATURE IMPORTANCE
+============================================================
+10 Highest Positive Coefficients:
+...
+
+10 Lowest Negative Coefficients:
+...
+
+============================================================
+STEP 9: MODEL 4 ERROR ANALYSIS
+============================================================
+False Negatives (Spam predicted as Ham):
+...
+
+False Positives (Ham predicted as Spam):
+...
+
+============================================================
+STEP 10: CUSTOM MESSAGE PREDICTIONS
+============================================================
+Message: ...
+Prediction: ...
+Spam probability: ...
+
+============================================================
+CLASSIFICATION COMPLETED SUCCESSFULLY
+============================================================
